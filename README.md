@@ -1,81 +1,7 @@
-# Support Ticket System
-
-Tech Intern Assessment Project
 
 ---
 
-## Overview
-
-This project is a full-stack Support Ticket System built using:
-
-- Backend: Django + Django REST Framework
-- Database: PostgreSQL
-- Frontend: React
-- Infrastructure: Docker + Docker Compose
-
-Users can:
-- Submit support tickets
-- Automatically receive AI-based category and priority suggestions
-- Browse and filter tickets
-- Update ticket status
-- View aggregated statistics
-
-The entire application runs using a single command:
-
-docker compose up --build
-
----
-
-## Tech Stack
-
-- Django
-- Django REST Framework
-- PostgreSQL
-- React
-- Docker
-- Docker Compose
-
----
-
-## LLM Integration
-
-The `/api/tickets/classify/` endpoint is responsible for suggesting:
-
-- Category (billing, technical, account, general)
-- Priority (low, medium, high, critical)
-
-The system supports LLM integration via environment variable:
-
-OPENAI_API_KEY
-
-If a valid API key is provided, the backend can call an external LLM.
-
-If the LLM is unavailable or the key is not provided, the system gracefully falls back to internal rule-based classification logic.
-
-This ensures ticket submission never fails due to LLM issues.
-
----
-
-## API Endpoints
-
-### Create Ticket
-POST /api/tickets/
-
-### List Tickets (with filters)
-GET /api/tickets/?category=&priority=&status=&search=
-
-### Update Ticket
-PATCH /api/tickets/<id>/
-
-### Ticket Statistics
-GET /api/tickets/stats/
-
-### LLM Classification
-POST /api/tickets/classify/
-
----
-
-## Stats Endpoint
+### 3. Statistics Dashboard
 
 The stats endpoint returns:
 
@@ -85,78 +11,139 @@ The stats endpoint returns:
 - Priority breakdown
 - Category breakdown
 
-All statistics are calculated using Django ORM aggregation at the database level.
+All aggregation is performed using Django ORM database-level queries.
+
+No Python loops are used for aggregation.
+
+---
+
+### 4. LLM Integration
+
+The system includes an AI classification endpoint.
+
+How it works:
+
+1. User enters ticket description
+2. Frontend calls `/api/tickets/classify/`
+3. Backend sends prompt to LLM API
+4. LLM returns suggested category and priority
+5. Dropdowns are auto-filled
+6. User can override before submitting
+
+Graceful fallback:
+- If the LLM fails
+- If API key is missing
+- If invalid response is returned
+
+Ticket submission still works normally.
+
+The API key is configured via environment variable and is not hardcoded.
 
 ---
 
 ## Frontend Features
 
-- Ticket submission form
-- AI suggestion button with loading state
+- Ticket creation form
+- AI Suggest button with loading state
 - Editable category and priority dropdowns
-- Ticket list with:
-  - Title
-  - Truncated description
-  - Timestamp
-  - Category
-  - Priority
-  - Status dropdown
-- Filtering by category, priority, and status
-- Search by title and description
-- Stats dashboard with breakdowns
-- Auto-refresh after ticket submission
+- Search bar
+- Filter by category, priority, and status
+- Ticket status update dropdown
+- Stats dashboard auto-refresh
+- No full page reloads
 
 ---
 
-## Running the Project
+## Docker Setup
 
-### Step 1: Navigate to project directory
+The entire system runs with:
+docker-compose up --build
 
-cd support-ticket-system
 
-### Step 2: Run Docker
+Docker services include:
 
-docker compose up --build
+- PostgreSQL database
+- Django backend (runs migrations automatically)
+- React frontend
+- Environment variable configuration for LLM API key
 
-### Step 3: Open in browser
+No manual setup steps are required.
+
+---
+
+## How To Run
+
+### Step 1: Add Environment Variable
+
+In the `.env` file:
+
+GEMINI_API_KEY=your_api_key_here
+
+(Replace with your actual Gemini API key.)
+
+---
+
+### Step 2: Start Application
+
+From project root:
+docker-compose up --build
+
+
+---
+
+### Step 3: Open Application
 
 Frontend:
-http://localhost:3000
+
+https://localhost:3000
 
 Backend API:
-http://localhost:8000
+http://localhost:8000/api/tickets/
+
+## Project Structure
+
+support-ticket-system/
+│
+├── backend/
+├── frontend/
+├── docker-compose.yml
+├── .env
+├── README.md
+└── .git/
+
+
 
 ---
 
-## Environment Variables
+## Commit History
 
-To enable external LLM integration:
+The repository contains incremental commits reflecting:
 
-Set environment variable in docker-compose.yml:
-
-OPENAI_API_KEY=your_api_key_here
-
-The system works even if this is not provided (fallback logic is used).
+- Backend setup
+- CRUD API implementation
+- Stats aggregation
+- LLM integration
+- Frontend development
+- Docker containerization
 
 ---
 
 ## Design Decisions
 
-- Used database-level aggregation for stats for performance and scalability.
-- Implemented graceful fallback for LLM to ensure reliability.
-- Fully containerized setup for reproducibility.
-- Clean separation of backend and frontend services.
+- Separated classification endpoint from ticket creation
+- Used database-level aggregation for performance
+- Implemented graceful LLM failure handling
+- Containerized entire stack for reproducibility
+- Ensured system works without hardcoded secrets
 
 ---
 
-## Submission Notes
+## Notes
 
-The project includes:
-- Full source code
-- Docker configuration
-- README
-- Git commit history (.git folder included)
+- The application works end-to-end with Docker.
+- The LLM feature depends on a valid API key.
+- Ticket submission works even if the LLM fails.
 
-The entire app runs with:
+---
 
-docker compose up --build
+Submitted as part of the Tech Intern Assessment.
